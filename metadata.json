@@ -1,0 +1,6 @@
+{
+  "name": "TalkMate",
+  "description": "Talk First. Connect Naturally. An anonymous one-to-one social conversation platform for adults 18+ in India with private matching, real-time chat, optional voice calls, and safety moderation.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

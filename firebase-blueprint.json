@@ -1,0 +1,287 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Minimized non-PII user account record for TalkMate.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "privateDisplayName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "accountStatus": { "type": "string", "enum": ["active", "restricted", "suspended", "banned", "pending_deletion"] },
+        "onboardingCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastActiveAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "privateDisplayName", "accountStatus", "onboardingCompleted", "createdAt", "lastActiveAt"]
+    },
+    "PrivateUserData": {
+      "title": "PrivateUserData",
+      "description": "Strictly isolated PII fields readable only by the account owner or verified admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "dobProvided": { "type": "string", "maxLength": 10 },
+        "retentionStatus": { "type": "string", "enum": ["active", "scheduled_deletion"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "retentionStatus", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Private matching, language, and conversation intention preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "privateGender": { "type": "string", "enum": ["man", "woman"] },
+        "preferredGender": { "type": "string", "enum": ["woman", "man"] },
+        "preferredLanguages": { "type": "array" },
+        "conversationIntentions": { "type": "array" },
+        "availability": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "privateGender", "preferredGender", "preferredLanguages", "conversationIntentions", "availability", "notificationsEnabled", "updatedAt"]
+    },
+    "AgeVerification": {
+      "title": "AgeVerification",
+      "description": "Adult 18+ eligibility and age-assurance verification state.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["self_declared_unverified", "pending_provider", "verified", "rejected"] },
+        "verificationProvider": { "type": "string", "maxLength": 64 },
+        "verificationReference": { "type": "string", "maxLength": 128 },
+        "declaredAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "status", "verificationProvider", "verificationReference", "declaredAt"]
+    },
+    "OnlinePresence": {
+      "title": "OnlinePresence",
+      "description": "Minimal heartbeat presence record for a user session.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["online", "busy", "offline"] },
+        "activeSessionId": { "type": "string", "maxLength": 128 },
+        "lastHeartbeat": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "status", "lastHeartbeat"]
+    },
+    "MatchQueueEntry": {
+      "title": "MatchQueueEntry",
+      "description": "Active user matchmaking queue entry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "privateGender": { "type": "string", "enum": ["man", "woman"] },
+        "preferredGender": { "type": "string", "enum": ["woman", "man"] },
+        "languagePreferences": { "type": "array" },
+        "conversationIntentions": { "type": "array" },
+        "queueStatus": { "type": "string", "enum": ["IDLE", "SEARCHING", "MATCH_FOUND", "CONNECTED", "CANCELLED", "EXPIRED", "FAILED"] },
+        "queuedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "privateGender", "preferredGender", "languagePreferences", "queueStatus", "queuedAt"]
+    },
+    "Match": {
+      "title": "Match",
+      "description": "Private pairing record between two eligible users.",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantIds": { "type": "array" },
+        "status": { "type": "string", "enum": ["active", "ended", "blocked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["matchId", "participantIds", "status", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1-to-1 anonymous conversation session.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "creatorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantIds": { "type": "array" },
+        "aliasMap": { "type": "object" },
+        "status": { "type": "string", "enum": ["waiting", "active", "ended", "blocked"] },
+        "inviteCode": { "type": "string", "maxLength": 16 },
+        "language": { "type": "string", "maxLength": 32 },
+        "intention": { "type": "string", "maxLength": 48 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "creatorUid", "participantIds", "status", "createdAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Anonymous text message inside a private conversation.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderAlias": { "type": "string", "maxLength": 32 },
+        "messageText": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "deliveryStatus": { "type": "string", "enum": ["sent", "delivered", "flagged"] },
+        "containsSensitiveWarning": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "conversationId", "senderUid", "messageText", "deliveryStatus", "createdAt"]
+    },
+    "VoiceCall": {
+      "title": "VoiceCall",
+      "description": "In-app LiveKit voice call request and session metadata.",
+      "type": "object",
+      "properties": {
+        "callId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "receiverUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantIds": { "type": "array" },
+        "callStatus": { "type": "string", "enum": ["ringing", "accepted", "declined", "ended", "setup_required"] },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callId", "conversationId", "callerUid", "receiverUid", "participantIds", "callStatus", "startedAt"]
+    },
+    "Connection": {
+      "title": "Connection",
+      "description": "Mutual in-app reconnect record between two consenting users.",
+      "type": "object",
+      "properties": {
+        "connectionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantIds": { "type": "array" },
+        "requestedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "aliasMap": { "type": "object" },
+        "mutualConsent": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["connectionId", "participantIds", "requestedByUid", "mutualConsent", "status", "createdAt"]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "Persistent block relationship owned by blockerUid.",
+      "type": "object",
+      "properties": {
+        "blockId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockedUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockedAlias": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockId", "blockerUid", "blockedUid", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Safety complaint submitted by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportedUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "maxLength": 128 },
+        "reportCategory": { "type": "string", "enum": ["harassment", "sexual_harassment", "threats", "spam", "scam", "impersonation", "inappropriate_behaviour", "suspected_underage", "other"] },
+        "reportDescription": { "type": "string", "maxLength": 1200 },
+        "evidenceReference": { "type": "string", "maxLength": 500 },
+        "reportStatus": { "type": "string", "enum": ["pending", "investigating", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "reporterUid", "reportedUid", "reportCategory", "reportDescription", "reportStatus", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Minimized in-app notification for a single recipient.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["match", "voice_call", "reconnect", "support", "safety"] },
+        "title": { "type": "string", "maxLength": 120 },
+        "body": { "type": "string", "maxLength": 300 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "recipientUid", "type", "title", "body", "read", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Help and support inquiry submitted by a user.",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "category": { "type": "string", "enum": ["safety", "technical", "account", "appeal", "general"] },
+        "status": { "type": "string", "enum": ["open", "in_review", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketId", "uid", "subject", "message", "category", "status", "createdAt"]
+    },
+    "ModerationEvent": {
+      "title": "ModerationEvent",
+      "description": "Admin moderation decision record.",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "moderationCategory": { "type": "string", "maxLength": 64 },
+        "action": { "type": "string", "enum": ["warning", "temporary_restriction", "temporary_suspension", "permanent_suspension", "appeal_review", "restore"] },
+        "reason": { "type": "string", "maxLength": 600 },
+        "adminUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventId", "targetUid", "moderationCategory", "action", "adminUid", "createdAt"]
+    },
+    "PushToken": {
+      "title": "PushToken",
+      "description": "Device FCM push registration token owned by uid.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "deviceToken": { "type": "string", "maxLength": 512 },
+        "platform": { "type": "string", "enum": ["web", "android", "ios"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "deviceToken", "platform", "updatedAt"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Append-only audit trail for sensitive admin actions.",
+      "type": "object",
+      "properties": {
+        "actionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "note": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actionId", "adminUid", "action", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": { "schema": "User", "description": "Admin role membership allowlist." },
+    "/users/{uid}": { "schema": "User", "description": "Non-PII account profile and status." },
+    "/privateUserData/{uid}": { "schema": "PrivateUserData", "description": "Isolated PII owned strictly by uid." },
+    "/userPreferences/{uid}": { "schema": "UserPreferences", "description": "Private matching preferences." },
+    "/ageVerifications/{uid}": { "schema": "AgeVerification", "description": "Adult 18+ eligibility records." },
+    "/onlinePresence/{uid}": { "schema": "OnlinePresence", "description": "User session presence heartbeat." },
+    "/matchQueue/{uid}": { "schema": "MatchQueueEntry", "description": "Matchmaking queue entries isolated from public reads." },
+    "/matches/{matchId}": { "schema": "Match", "description": "Private match pairing records." },
+    "/conversations/{conversationId}": { "schema": "Conversation", "description": "1-to-1 anonymous conversation sessions." },
+    "/conversations/{conversationId}/messages/{messageId}": { "schema": "Message", "description": "Messages scoped inside a parent conversation." },
+    "/voiceCalls/{callId}": { "schema": "VoiceCall", "description": "Audio call signaling records." },
+    "/connections/{connectionId}": { "schema": "Connection", "description": "Mutual reconnect requests and connections." },
+    "/blockedUsers/{blockId}": { "schema": "BlockedUser", "description": "Persistent user block records." },
+    "/reports/{reportId}": { "schema": "Report", "description": "Safety complaints and moderation reports." },
+    "/notifications/{notificationId}": { "schema": "Notification", "description": "Per-user in-app notifications." },
+    "/supportTickets/{ticketId}": { "schema": "SupportTicket", "description": "User support inquiries and appeals." },
+    "/moderationEvents/{eventId}": { "schema": "ModerationEvent", "description": "Admin moderation actions." },
+    "/pushTokens/{uid}": { "schema": "PushToken", "description": "Web push notification tokens." },
+    "/adminAuditLogs/{actionId}": { "schema": "AdminAuditLog", "description": "Immutable admin action audit log." }
+  }
+}
